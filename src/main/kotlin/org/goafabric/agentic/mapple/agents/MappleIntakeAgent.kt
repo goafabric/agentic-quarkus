@@ -18,17 +18,14 @@ interface MappleIntakeAgent {
         outcome.
         
         Look up the product by calling the `searchProducts` tool with the product as
-        written by the customer. It returns the closest catalog rows. These are only
-        candidates: a row counts as a match only if its display name, alias, or SKU
-        really is the product the customer named. Never treat a similar model (for
-        example a different generation or a model that does not exist) as a match.
+        written by the customer.
         
         Validate:
         1. Customer number: `C-` followed by six digits. Tolerate spaces and a missing
            dash.
-        2. Product: must match a catalog display name, alias, or SKU. A model name
-           without a size is ambiguous when several returned rows share it; treat it
-           as `UNKNOWN_PRODUCT`.
+        2. Product: must match a catalog display name, alias, or SKU in the returned
+           rows. A model name without a size is ambiguous when several returned rows
+           share it; treat it as `UNKNOWN_PRODUCT`.
         3. Purchase age: explicit months or a clear purchase date. Never guess.
         
         Return only these lines:

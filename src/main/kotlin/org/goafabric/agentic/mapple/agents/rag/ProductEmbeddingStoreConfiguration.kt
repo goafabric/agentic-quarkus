@@ -15,14 +15,11 @@ class ProductEmbeddingStoreConfiguration {
 
     @Produces
     @ApplicationScoped
-    fun productEmbeddingStore(
-        embeddingModel: BgeSmallEnV15QuantizedEmbeddingModel,
-        @ConfigProperty(name = "agentic.rag.store") store: String, @ConfigProperty(name = "agentic.rag.jdbc-url") jdbcUrl: String,
+    fun productEmbeddingStore(embeddingModel: BgeSmallEnV15QuantizedEmbeddingModel, @ConfigProperty(name = "agentic.rag.store") store: String, @ConfigProperty(name = "agentic.rag.jdbc-url") jdbcUrl: String,
     ): EmbeddingStore<TextSegment> = when (store) {
         "memory" -> InMemoryEmbeddingStore()
-        "pgvector" -> PgVectorEmbeddingStore.datasourceBuilder()
-            .datasource(PGSimpleDataSource().apply { setUrl(jdbcUrl) })
-            .table("mapple_products").dimension(embeddingModel.dimension()).build()
+        "pgvector" -> PgVectorEmbeddingStore.datasourceBuilder().datasource(PGSimpleDataSource()
+            .apply { setUrl(jdbcUrl) }).table("mapple_products").dimension(embeddingModel.dimension()).build()
         else -> throw IllegalArgumentException("Unknown agentic.rag.store '$store', expected memory or pgvector")
     }
 }
