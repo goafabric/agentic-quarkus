@@ -2,12 +2,10 @@
     "use strict";
 
     const MCP_URL = new URLSearchParams(location.search).get("mcp") || "/api/kagent/mcp";
-    const CASES_BASE = "/kagent/cases/";
     const TASKS_META = {
         "io.modelcontextprotocol/clientCapabilities": { extensions: { "io.modelcontextprotocol/tasks": {} } },
     };
     const PART_TYPE = "kagent.dev/a2a/part-type";
-    const CASE_IDS = ["case-01-homer", "case-02-bart", "case-03-marge", "case-04-lisa", "case-05-burns"];
 
     const ROLES = [
         { match: /returns/, emoji: "🧭", orchestrator: true },
@@ -372,16 +370,15 @@
         });
     }
 
-    function pipeline(orchestratorState, progress) {
-        return state.agents.map((agent) => {
-            const role = roleOf(agent);
-            if (role && role.orchestrator) return { name: agent.name, state: orchestratorState };
-            return Object.assign({ name: agent.name, state: "PENDING" }, progress && progress.get(agent.name));
-        });
+    // the orchestrator is only the entry point and is not shown, like in the Quarkus UI
+    function pipeline(progress) {
+        return state.agents
+            .filter((agent) => !(roleOf(agent) || {}).orchestrator)
+            .map((agent) => Object.assign({ name: agent.name, state: "PENDING" }, progress && progress.get(agent.name)));
     }
 
     function currentAgentOf(agents) {
-        const running = agents.find((agent) => agent.state === "RUNNING" && !(roleOf(agent) || {}).orchestrator);
+        const running = agents.find((agent) => agent.state === "RUNNING");
         return running ? running.name : null;
     }
 
@@ -390,21 +387,21 @@
         dom.resultMeta.innerHTML = "";
         dom.resultText.classList.add("empty");
         dom.resultText.textContent = "Run the flow to see the output agent's reply.";
-        renderAgents(pipeline("PENDING", null), null);
+        renderAgents(pipeline(null), null);
     }
 
-    // ---- test cases (static files, no backend) ----------------------------------------------
+    // ---- test cases (served by the existing Quarkus REST API, same source as the / UI) ------
 
-    function titleOf(caseId, content) {
-        const heading = content.split("\n").find((line) => line.startsWith("# "));
-        return heading ? heading.slice(2).trim() : caseId;
+    async function loadCases() {
+        const response = await fetch("/api/mapple/cases");
+        if (!response.ok) throw new Error("Could not list test cases: " + response.status);
+        return response.json();
     }
 
     async function loadCase(caseId) {
-        const response = await fetch(CASES_BASE + encodeURIComponent(caseId) + ".md");
+        const response = await fetch("/api/mapple/cases/" + encodeURIComponent(caseId));
         if (!response.ok) throw new Error("Unknown test case " + caseId);
-        const content = await response.text();
-        return { id: caseId, title: titleOf(caseId, content), content };
+        return response.json();
     }
 
     async function selectCase(caseId) {
@@ -444,7 +441,10 @@
     function showError(message, progress) {
         stopPolling();
         dom.resultMeta.innerHTML = "";
-        renderAgents(pipeline("ERROR", progress), null);
+        renderAgents(
+            pipeline(progress).map((agent) => (agent.state === "RUNNING" ? { ...agent, state: "ERROR" } : agent)),
+            null
+        );
         setBadge("ERROR", "error");
         dom.resultText.classList.remove("empty");
         dom.resultText.textContent = message;
@@ -456,7 +456,7 @@
     }
 
     function renderProgress(progress) {
-        const agents = pipeline("RUNNING", progress);
+        const agents = pipeline(progress);
         const current = currentAgentOf(agents);
         renderAgents(agents, current);
 
@@ -481,7 +481,7 @@
             return;
         }
 
-        renderAgents(pipeline("DONE", progress), null);
+        renderAgents(pipeline(progress), null);
         const status = field(text, "Status") || "UNKNOWN";
         const reason = field(text, "Reason");
         setBadge(status, status.toLowerCase().replace(/_/g, "-"));
@@ -527,12 +527,12 @@
         dom.resultText.classList.remove("empty");
         dom.resultText.textContent = "Starting agent flow…";
         setBadge("RUNNING", "running");
-        renderAgents(pipeline("RUNNING", null), null);
+        renderAgents(pipeline(null), null);
 
         try {
             if (!state.agents.length) {
                 await discoverAgents();
-                renderAgents(pipeline("RUNNING", null), null);
+                renderAgents(pipeline(null), null);
             }
             const detail = await loadCase(state.selected);
             const agent = orchestrator();
@@ -565,7 +565,7 @@
         resetResult();
 
         try {
-            state.cases = await Promise.all(CASE_IDS.map(loadCase));
+            state.cases = await loadCases();
             renderCases();
             if (state.cases.length) await selectCase(state.cases[0].id);
         } catch (error) {

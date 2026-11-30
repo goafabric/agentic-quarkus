@@ -17,6 +17,8 @@ import java.net.http.HttpResponse
  * Same-origin pass-through to the kagent MCP endpoint for the /kagent/ frontend.
  * The kagent controller sends no CORS headers, so the browser cannot call it directly.
  * Requests are forwarded unchanged to `kagent.mcp.url`.
+ *
+ * kubectl port-forward -n kagent svc/kagent-controller 8083:8083
  */
 @Path("/api/kagent/mcp")
 @ApplicationScoped

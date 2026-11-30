@@ -67,14 +67,14 @@ A second, frontend-only UI at `http://localhost:50500/kagent/` drives the same f
 through the kagent MCP server instead of the Quarkus REST API (no backend code).
 
 ```
-src/main/resources/META-INF/resources/kagent/{index.html,kagent.js,cases/*.md}
+src/main/resources/META-INF/resources/kagent/{index.html,kagent.js}
 ```
 
 - `list_agents` discovers the `mapple-*` agents; `invoke_agent` on `mapple-returns-agent`
   is called with the tasks extension, then `tasks/get` is polled for completion.
 - Per-agent progress comes from polling `get_task`: an `invoke_agent` function_call/response
   pair in the orchestrator timeline marks a sub-agent as running/done.
-- Test cases are static copies in `kagent/cases/`; keep them in sync with `mapple-returns/testdata/cases/`.
+- Test cases are loaded from the existing `/api/mapple/cases` REST endpoints (single source in `mapple-returns/testdata/cases/`).
 - The kagent controller has no CORS support on `/mcp`, so the page calls the same-origin
   pass-through `org.goafabric.agentic.kagent.KagentMcpProxy` (`POST /api/kagent/mcp`), which
   forwards unchanged to `kagent.mcp.url` (default `http://localhost:8083/mcp`).
