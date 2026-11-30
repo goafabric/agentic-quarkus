@@ -80,6 +80,11 @@ src/main/resources/META-INF/resources/kagent/{index.html,kagent.js}
   is called with the tasks extension, then `tasks/get` is polled for completion.
 - Per-agent progress comes from polling `get_task`: an `invoke_agent` function_call/response
   pair in the orchestrator timeline marks a sub-agent as running/done.
+- Human in the loop: the orchestrator calls the built-in `ask_user` tool after the output agent
+  ("Send this reply to the customer by email?"). `tasks/get` then reports `input_required` with
+  `inputRequests`; the page shows the choices as buttons and answers with `tasks/update`. The email is
+  only simulated (`Email: SENT (simulated)` / `Email: NOT_SENT` in the final reply). The orchestrator
+  definition lives in `example-konstruction-kit/doc/kagent/mapple/mapple-returns-agent.yaml`.
 - Test cases are loaded from the existing `/api/mapple/cases` REST endpoints (single source in `mapple-returns/testdata/cases/`).
 - The kagent controller has no CORS support on `/mcp`, so the page calls the same-origin
   pass-through `org.goafabric.agentic.kagent.KagentMcpProxy` (`POST /api/kagent/mcp`), which

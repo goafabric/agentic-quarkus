@@ -428,6 +428,7 @@
     }
 
     function resetResult() {
+        delete dom.resultText.dataset.approvalFor;
         setBadge("IDLE", "");
         dom.resultMeta.innerHTML = "";
         dom.resultText.classList.add("empty");
@@ -520,7 +521,79 @@
         return match ? match[1].trim() : null;
     }
 
+    // ---- human in the loop: the orchestrator pauses on the built-in ask_user tool ------------
+    // tasks/get then reports input_required with inputRequests keyed by request id. Each entry is an
+    // elicitation whose schema has one field per question (enum = fixed choices) or, for tool approvals,
+    // one boolean field per tool. tasks/update answers it with the same key.
+
+    function approvalField(request) {
+        const properties = (request.params.requestedSchema || {}).properties || {};
+        const name = Object.keys(properties)[0];
+        return name ? { name, schema: properties[name] } : null;
+    }
+
+    function choicesOf(schema) {
+        if (schema.enum) return schema.enum.map((value) => ({ label: value, value }));
+        if (schema.type === "boolean") return [{ label: "Approve", value: true }, { label: "Reject", value: false }];
+        return [];
+    }
+
+    async function answerApproval(taskId, key, fieldName, value) {
+        dom.resultText.querySelectorAll("button").forEach((button) => (button.disabled = true));
+        try {
+            await rpc("tasks/update", {
+                taskId,
+                inputResponses: { [key]: { action: "accept", content: { [fieldName]: value } } },
+                _meta: TASKS_META,
+            });
+        } catch (error) {
+            dom.resultText.textContent = error.message;
+        }
+    }
+
+    function renderApproval(task, taskId, progress) {
+        const key = Object.keys(task.inputRequests || {})[0];
+        if (!key || dom.resultText.dataset.approvalFor === key) return;
+        const request = task.inputRequests[key];
+        const question = approvalField(request);
+        if (!question) return;
+        dom.resultText.dataset.approvalFor = key;
+
+        const box = document.createElement("div");
+        box.className = "approval";
+
+        const title = document.createElement("div");
+        title.className = "approval-title";
+        title.textContent = "Human approval needed: " + (request.params.message || "Send this reply by email?");
+
+        const actions = document.createElement("div");
+        actions.className = "approval-actions";
+        choicesOf(question.schema).forEach((choice, index) => {
+            const button = document.createElement("button");
+            button.type = "button";
+            if (index === 0) button.className = "primary";
+            button.textContent = choice.label;
+            button.addEventListener("click", () => answerApproval(taskId, key, question.name, choice.value));
+            actions.append(button);
+        });
+
+        box.append(title, actions);
+
+        const output = progress && progress.get("mapple-output-agent");
+        if (output && output.output) {
+            const reply = document.createElement("div");
+            reply.textContent = output.output;
+            reply.style.whiteSpace = "pre-wrap";
+            box.append(reply);
+        }
+
+        dom.resultText.classList.remove("empty");
+        dom.resultText.textContent = "";
+        dom.resultText.append(box);
+    }
+
     function renderProgress(progress) {
+        delete dom.resultText.dataset.approvalFor;
         const agents = pipeline(progress);
         const current = currentAgentOf(agents);
         renderAgents(agents, current);
@@ -551,6 +624,8 @@
         const reason = field(text, "Reason");
         setBadge(status, status.toLowerCase().replace(/_/g, "-"));
         if (reason) addMeta("Reason", reason);
+        const email = field(text, "Email");
+        if (email) addMeta("Email", email.toLowerCase().replace(/_/g, " "));
         addMeta("Session", ids.sessionId.slice(0, 8));
         dom.resultText.classList.remove("empty");
         dom.resultText.textContent = text || "(no output)";
@@ -569,7 +644,11 @@
             } else if (task.status === "completed") {
                 finishRun(task, ids, await fetchProgress(ids).catch(() => progress));
             } else if (task.status === "input_required") {
-                showError("The agent is waiting for user input, which this UI does not support.", progress);
+                renderAgents(pipeline(progress), null);
+                setBadge("WAITING FOR APPROVAL", "running");
+                dom.resultMeta.innerHTML = "";
+                renderApproval(task, taskId, progress);
+                state.timer = setTimeout(() => poll(taskId, ids), 1000);
             } else {
                 showError(task.statusMessage || "The task ended with status '" + task.status + "'.", progress);
             }
