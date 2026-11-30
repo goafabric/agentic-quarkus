@@ -10,9 +10,6 @@ class PromptInjectionGuard(private val service: PromptInjectionDetectionService)
 
     override fun validate(userMessage: UserMessage): InputGuardrailResult? {
         val result: Double = service.isInjection(userMessage.singleText())
-        if (result > 0.7) {
-            return failure("Prompt injection detected")
-        }
-        return success()
+        return if (result > 0.7) failure("Prompt injection detected") else success()
     }
 }
