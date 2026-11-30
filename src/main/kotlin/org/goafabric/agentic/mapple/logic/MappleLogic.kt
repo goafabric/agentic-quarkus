@@ -3,7 +3,7 @@ package org.goafabric.agentic.mapple.web
 import jakarta.enterprise.context.ApplicationScoped
 import jakarta.ws.rs.BadRequestException
 import jakarta.ws.rs.NotFoundException
-import org.goafabric.agentic.mapple.agents.MappleEmailApprovalAgent
+import org.goafabric.agentic.mapple.agents.MappleEmailApprovalHITL
 import org.goafabric.agentic.mapple.logic.MappleRunService
 import org.goafabric.agentic.mapple.logic.RunStart
 import org.goafabric.agentic.mapple.logic.RunStatus
@@ -11,7 +11,7 @@ import org.goafabric.agentic.mapple.logic.RunStatus
 @ApplicationScoped
 class MappleLogic(
     private val runService: MappleRunService,
-    private val emailApprovalAgent: MappleEmailApprovalAgent,
+    private val emailApprovalAgent: MappleEmailApprovalHITL,
 ) {
 
     fun cases(): List<CaseSummary> =

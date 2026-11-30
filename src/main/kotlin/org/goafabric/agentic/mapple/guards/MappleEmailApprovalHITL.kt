@@ -16,12 +16,12 @@ import java.util.concurrent.TimeoutException
  * The email is only logged, no SMTP is configured.
  */
 @ApplicationScoped
-open class MappleEmailApprovalAgent {
+open class MappleEmailApprovalHITL {
 
     @Inject
     lateinit var registry: MappleRunRegistry
 
-    private val log = Logger.getLogger(MappleEmailApprovalAgent::class.java)
+    private val log = Logger.getLogger(MappleEmailApprovalHITL::class.java)
     private val pending = ConcurrentHashMap<String, CompletableFuture<Boolean>>()
 
     private val SENT = "SENT"

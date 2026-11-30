@@ -9,7 +9,7 @@ interface MappleReturnOrchestrator {
         subAgents = [MappleIntakeAgent::class,
             MappleGuaranteeAgent::class,
             MappleOutputAgent::class,
-            MappleEmailApprovalAgent::class])
+            MappleEmailApprovalHITL::class])
     fun execute(@V("customerCase") customerCase: String): String
 
 }
