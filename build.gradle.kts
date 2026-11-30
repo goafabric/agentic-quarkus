@@ -51,6 +51,7 @@ dependencies {
 
 	//rag, local onnx embeddings for the product catalog search
 	implementation("dev.langchain4j:langchain4j-embeddings-bge-small-en-v15-q:1.24.0")
+	implementation("dev.langchain4j:langchain4j-pgvector:1.24.0-beta34")
 
 	//test
 	testImplementation("io.quarkus:quarkus-junit5")

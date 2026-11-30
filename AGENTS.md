@@ -134,10 +134,16 @@ The catalog is provided by a RAG-style search tool, not dumped into the prompt:
 `MappleProductCatalogTool` reads one product per line from
 `src/main/resources/mapple-returns/catalog/products.txt` (the only source of truth) at
 startup, embeds the lines with a local in-process ONNX model
-(`langchain4j-embeddings-bge-small-en-v15-q`, no gateway embedding model needed) and keeps
-them in an `InMemoryEmbeddingStore`. The returned rows are only candidates; the intake
-agent decides whether one really matches. The intake agent also has
-`@InputGuardrails(PromptInjectionGuard::class)`.
+(`langchain4j-embeddings-bge-small-en-v15-q`, no gateway embedding model needed) and
+stores them in an `EmbeddingStore` (the table is cleared and refilled on every start). The
+returned rows are only candidates; the intake agent decides whether one really matches. The
+intake agent also has `@InputGuardrails(PromptInjectionGuard::class)`.
+
+The store is chosen by `ProductEmbeddingStoreProducer` (`agents/rag/`) via
+`agentic.rag.store`: `memory` (default, `InMemoryEmbeddingStore`) or `pgvector`
+(`PgVectorEmbeddingStore`, configured with `agentic.rag.pgvector.host|port|database|user|password|table`;
+needs a Postgres with the pgvector extension, for example `pgvector/pgvector:pg17`). Override at
+runtime with `AGENTIC_RAG_STORE=pgvector`.
 
 ### Validation rules
 
