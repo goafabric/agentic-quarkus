@@ -17,8 +17,7 @@ class ProductEmbeddingStoreConfiguration {
     @ApplicationScoped
     fun productEmbeddingStore(
         embeddingModel: BgeSmallEnV15QuantizedEmbeddingModel,
-        @ConfigProperty(name = "agentic.rag.store") store: String,
-        @ConfigProperty(name = "agentic.rag.jdbc-url") jdbcUrl: String,
+        @ConfigProperty(name = "agentic.rag.store") store: String, @ConfigProperty(name = "agentic.rag.jdbc-url") jdbcUrl: String,
     ): EmbeddingStore<TextSegment> = when (store) {
         "memory" -> InMemoryEmbeddingStore()
         "pgvector" -> PgVectorEmbeddingStore.datasourceBuilder()
