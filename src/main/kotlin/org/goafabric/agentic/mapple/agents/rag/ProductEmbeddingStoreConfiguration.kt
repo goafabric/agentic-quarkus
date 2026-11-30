@@ -8,6 +8,7 @@ import dev.langchain4j.store.embedding.pgvector.PgVectorEmbeddingStore
 import jakarta.enterprise.context.ApplicationScoped
 import jakarta.enterprise.inject.Produces
 import org.eclipse.microprofile.config.inject.ConfigProperty
+import org.postgresql.ds.PGSimpleDataSource
 
 @ApplicationScoped
 class ProductEmbeddingStoreConfiguration {
@@ -16,18 +17,13 @@ class ProductEmbeddingStoreConfiguration {
     @ApplicationScoped
     fun productEmbeddingStore(
         embeddingModel: BgeSmallEnV15QuantizedEmbeddingModel,
-        @ConfigProperty(name = "agentic.rag.store", defaultValue = "memory") store: String,
-        @ConfigProperty(name = "agentic.rag.pgvector.host", defaultValue = "localhost") host: String,
-        @ConfigProperty(name = "agentic.rag.pgvector.port", defaultValue = "5432") port: Int,
-        @ConfigProperty(name = "agentic.rag.pgvector.database", defaultValue = "agentic") database: String,
-        @ConfigProperty(name = "agentic.rag.pgvector.user", defaultValue = "postgres") user: String,
-        @ConfigProperty(name = "agentic.rag.pgvector.password", defaultValue = "postgres") password: String,
+        @ConfigProperty(name = "agentic.rag.store") store: String,
+        @ConfigProperty(name = "agentic.rag.jdbc-url") jdbcUrl: String,
     ): EmbeddingStore<TextSegment> = when (store) {
         "memory" -> InMemoryEmbeddingStore()
-        "pgvector" -> PgVectorEmbeddingStore.builder()
-            .host(host).port(port).database(database).user(user).password(password)
-            .table("mapple_products").dimension(embeddingModel.dimension())
-            .build()
+        "pgvector" -> PgVectorEmbeddingStore.datasourceBuilder()
+            .datasource(PGSimpleDataSource().apply { setUrl(jdbcUrl) })
+            .table("mapple_products").dimension(embeddingModel.dimension()).build()
         else -> throw IllegalArgumentException("Unknown agentic.rag.store '$store', expected memory or pgvector")
     }
 }

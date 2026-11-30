@@ -17,13 +17,7 @@ class MappleProductCatalogTool(
 
     @PostConstruct
     fun index() {
-        val resource = "mapple-returns/catalog/products.txt"
-        val segments = (Thread.currentThread().contextClassLoader.getResourceAsStream(resource)
-            ?.use { it.bufferedReader().readLines() }
-            ?: throw IllegalStateException("Mapple product catalog not found at classpath:$resource"))
-            .filter { it.isNotBlank() }.map { TextSegment.from(it.trim()) }
-        store.removeAll()
-        store.addAll(embeddingModel.embedAll(segments).content(), segments)
+        createEmbeddings()
     }
 
     @Tool("Searches the Mapple product catalog for a product mentioned by the customer. " +
@@ -39,4 +33,13 @@ class MappleProductCatalogTool(
         return if (rows.isEmpty()) "No matching product found in the catalog" else rows.joinToString("\n")
     }
 
+    private fun createEmbeddings() {
+        val resource = "mapple-returns/catalog/products.txt"
+        val segments = (Thread.currentThread().contextClassLoader.getResourceAsStream(resource)
+            ?.use { it.bufferedReader().readLines() }
+            ?: throw IllegalStateException("Mapple product catalog not found at classpath:$resource"))
+            .filter { it.isNotBlank() }.map { TextSegment.from(it.trim()) }
+        store.removeAll()
+        store.addAll(embeddingModel.embedAll(segments).content(), segments)
+    }
 }

@@ -139,11 +139,14 @@ stores them in an `EmbeddingStore` (the table is cleared and refilled on every s
 returned rows are only candidates; the intake agent decides whether one really matches. The
 intake agent also has `@InputGuardrails(PromptInjectionGuard::class)`.
 
-The store is chosen by `ProductEmbeddingStoreProducer` (`agents/rag/`) via
-`agentic.rag.store`: `memory` (default, `InMemoryEmbeddingStore`) or `pgvector`
-(`PgVectorEmbeddingStore`, configured with `agentic.rag.pgvector.host|port|database|user|password|table`;
-needs a Postgres with the pgvector extension, for example `pgvector/pgvector:pg17`). Override at
-runtime with `AGENTIC_RAG_STORE=pgvector`.
+The store is chosen by `ProductEmbeddingStoreConfiguration` (`agents/rag/`) via the
+property `agentic.rag.store`: `memory` (default, `InMemoryEmbeddingStore`) or `pgvector`
+(`PgVectorEmbeddingStore` on table `mapple_products` through a `PGSimpleDataSource`). The
+connection comes from the single property `agentic.rag.jdbc-url`, for example
+`jdbc:postgresql://localhost:5432/agentic?user=postgres&password=postgres`, and is only used in
+`pgvector` mode. Needs a Postgres with the pgvector extension, for example
+`pgvector/pgvector:pg17`. Override at runtime with `AGENTIC_RAG_STORE` and
+`AGENTIC_RAG_JDBC_URL`.
 
 ### Validation rules
 
