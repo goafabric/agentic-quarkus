@@ -3,13 +3,13 @@ package org.goafabric.agentic.mapple.logic
 import dev.langchain4j.guardrail.InputGuardrailException
 import jakarta.annotation.PreDestroy
 import jakarta.enterprise.context.ApplicationScoped
-import org.goafabric.agentic.mapple.agents.MappleReturnAgent
+import org.goafabric.agentic.mapple.agents.MappleReturnOrchestrator
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
 @ApplicationScoped
 class MappleRunService(
-    private val mappleReturnAgent: MappleReturnAgent,
+    private val mappleReturnOrchestrator: MappleReturnOrchestrator,
     private val registry: MappleRunRegistry,
 ) {
 
@@ -23,7 +23,7 @@ class MappleRunService(
         executor.submit {
             registry.markRunning(runId)
             try {
-                val result = registry.runWith(runId) { mappleReturnAgent.execute(customerCase) }
+                val result = registry.runWith(runId) { mappleReturnOrchestrator.execute(customerCase) }
                 registry.complete(runId, result)
             } catch (t: Throwable) {
                 if (t.isPromptInjectionBlock()) {

@@ -3,7 +3,7 @@ package org.goafabric.agentic.mapple.agents
 import dev.langchain4j.agentic.declarative.SequenceAgent
 import dev.langchain4j.service.V
 
-interface MappleReturnAgent {
+interface MappleReturnOrchestrator {
     @SequenceAgent(outputKey = "output",
         description = "Orchestrates the Mapple guarantee return flow (intake, guarantee, output)",
         subAgents = [MappleIntakeAgent::class,
