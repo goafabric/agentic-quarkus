@@ -24,6 +24,10 @@ open class MappleEmailApprovalAgent {
     private val log = Logger.getLogger(MappleEmailApprovalAgent::class.java)
     private val pending = ConcurrentHashMap<String, CompletableFuture<Boolean>>()
 
+    private val SENT = "SENT"
+    private val NOT_SENT = "NOT_SENT"
+    private val TIMEOUT_MINUTES = 2L
+
     @HumanInTheLoop(
         name = "emailApprovalAgent",
         description = "Asks a human whether the customer reply should be sent by email",
@@ -37,27 +41,14 @@ open class MappleEmailApprovalAgent {
 
         val send = try {
             decision.get(TIMEOUT_MINUTES, TimeUnit.MINUTES)
-        } catch (e: TimeoutException) {
+        } catch (_: TimeoutException) {
             false
         } finally {
             pending.remove(runId)
             registry.setApprovalRequest(runId, null)
         }
-
-        if (!send) return NOT_SENT
-        log.infof("EMAIL (simulated) to %s%n%s", output.customer(), output.substringAfter("Reply:", output).trim())
-        return SENT
+        return if (send) SENT else NOT_SENT
     }
 
     open fun decide(runId: String, send: Boolean): Boolean = pending.remove(runId)?.complete(send) ?: false
-
-    private fun String.customer() =
-        lineSequence().map { it.trim() }.firstOrNull { it.startsWith("Customer:") }?.substringAfter(':')?.trim()
-            ?: "Mapple customer"
-
-    companion object {
-        const val SENT = "SENT"
-        const val NOT_SENT = "NOT_SENT"
-        private const val TIMEOUT_MINUTES = 2L
-    }
 }
