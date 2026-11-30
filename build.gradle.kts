@@ -35,7 +35,7 @@ dependencies {
 
 	//monitoring
 	implementation("io.quarkus:quarkus-smallrye-health")
-	implementation("io.quarkus:quarkus-opentelemetry")
+	//implementation("io.quarkus:quarkus-opentelemetry")
 
 	//jib
 	implementation("io.quarkus:quarkus-container-image-jib")
