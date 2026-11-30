@@ -1,0 +1,39 @@
+package org.goafabric.agentic.mapple.agents.rag
+
+import dev.langchain4j.agent.tool.P
+import dev.langchain4j.agent.tool.Tool
+import dev.langchain4j.data.segment.TextSegment
+import dev.langchain4j.model.embedding.onnx.bgesmallenv15q.BgeSmallEnV15QuantizedEmbeddingModel
+import dev.langchain4j.store.embedding.EmbeddingSearchRequest
+import dev.langchain4j.store.embedding.inmemory.InMemoryEmbeddingStore
+import jakarta.annotation.PostConstruct
+import jakarta.enterprise.context.ApplicationScoped
+
+@ApplicationScoped
+class MappleProductCatalogTool(private val embeddingModel: BgeSmallEnV15QuantizedEmbeddingModel) {
+
+    private val store = InMemoryEmbeddingStore<TextSegment>()
+
+    @PostConstruct
+    fun index() {
+        val resource = "mapple-returns/catalog/products.txt"
+        val segments = (Thread.currentThread().contextClassLoader.getResourceAsStream(resource)
+            ?.use { it.bufferedReader().readLines() }
+            ?: throw IllegalStateException("Mapple product catalog not found at classpath:$resource"))
+            .filter { it.isNotBlank() }.map { TextSegment.from(it.trim()) }
+        store.addAll(embeddingModel.embedAll(segments).content(), segments)
+    }
+
+    @Tool("Searches the Mapple product catalog for a product mentioned by the customer. " +
+          "Returns the closest catalog rows (display name, variant, SKU, aliases). " +
+          "The rows are only candidates and are not necessarily a match.")
+    fun searchProducts(@P("product name, alias or SKU as written by the customer") query: String): String {
+        val request = EmbeddingSearchRequest.builder()
+            .queryEmbedding(embeddingModel.embed(query).content())
+            .maxResults(3)
+            .minScore(0.5)
+            .build()
+        val rows = store.search(request).matches().map { it.embedded().text() }
+        return if (rows.isEmpty()) "No matching product found in the catalog" else rows.joinToString("\n")
+    }
+}

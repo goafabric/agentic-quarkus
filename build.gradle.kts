@@ -49,6 +49,9 @@ dependencies {
 	implementation("io.quarkiverse.langchain4j:quarkus-langchain4j-mcp")
 	implementation("io.quarkiverse.langchain4j:quarkus-langchain4j-agentic")
 
+	//rag, local onnx embeddings for the product catalog search
+	implementation("dev.langchain4j:langchain4j-embeddings-bge-small-en-v15-q:1.24.0")
+
 	//test
 	testImplementation("io.quarkus:quarkus-junit5")
 	testImplementation("io.rest-assured:rest-assured")

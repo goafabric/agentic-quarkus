@@ -6,24 +6,29 @@ import dev.langchain4j.service.UserMessage
 import dev.langchain4j.service.V
 import dev.langchain4j.service.guardrail.InputGuardrails
 import io.quarkiverse.langchain4j.ToolBox
-import org.goafabric.agentic.mapple.tools.MappleProductCatalogTool
+import org.goafabric.agentic.mapple.agents.rag.MappleProductCatalogTool
 
 interface MappleIntakeAgent {
     @Agent(name = "intakeAgent", outputKey = "validatedCase", description = "Extracts and validates written Mapple return requests")
     @ToolBox(MappleProductCatalogTool::class)
     @InputGuardrails(PromptInjectionGuard::class)
     @SystemMessage("""
-        You are the Mapple intake validator. Read the customer request and the catalog,
-        then return a validation report. Do not decide the outcome.
+        You are the Mapple intake validator. Read the customer request and look up the
+        product in the catalog, then return a validation report. Do not decide the
+        outcome.
         
-        Load the product catalog by calling the `getProducts` tool before validating.
+        Look up the product by calling the `searchProducts` tool with the product as
+        written by the customer. It returns the closest catalog rows. These are only
+        candidates: a row counts as a match only if its display name, alias, or SKU
+        really is the product the customer named. Never treat a similar model (for
+        example a different generation or a model that does not exist) as a match.
         
         Validate:
         1. Customer number: `C-` followed by six digits. Tolerate spaces and a missing
            dash.
         2. Product: must match a catalog display name, alias, or SKU. A model name
-           without a size is ambiguous when two rows share it; treat it as
-           `UNKNOWN_PRODUCT`.
+           without a size is ambiguous when several returned rows share it; treat it
+           as `UNKNOWN_PRODUCT`.
         3. Purchase age: explicit months or a clear purchase date. Never guess.
         
         Return only these lines:
