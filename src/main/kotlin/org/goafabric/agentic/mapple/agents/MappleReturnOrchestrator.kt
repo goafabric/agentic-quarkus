@@ -5,10 +5,11 @@ import dev.langchain4j.service.V
 
 interface MappleReturnOrchestrator {
     @SequenceAgent(outputKey = "output",
-        description = "Orchestrates the Mapple guarantee return flow (intake, guarantee, output)",
+        description = "Orchestrates the Mapple guarantee return flow (intake, guarantee, output, email approval)",
         subAgents = [MappleIntakeAgent::class,
             MappleGuaranteeAgent::class,
-            MappleOutputAgent::class])
+            MappleOutputAgent::class,
+            MappleEmailApprovalAgent::class])
     fun execute(@V("customerCase") customerCase: String): String
 
 }

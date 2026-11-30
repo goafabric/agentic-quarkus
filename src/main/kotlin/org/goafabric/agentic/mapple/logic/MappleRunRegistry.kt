@@ -47,6 +47,12 @@ class MappleRunRegistry : AgentListener {
         }
     }
 
+    fun currentRunId(): String? = currentRunId.get()
+
+    fun setApprovalRequest(runId: String, reply: String?) {
+        runs[runId]?.let { run -> synchronized(run) { run.approvalRequest = reply } }
+    }
+
     fun markRunning(runId: String) {
         runs[runId]?.let { run -> synchronized(run) { run.phase = "RUNNING" } }
     }
@@ -141,6 +147,7 @@ class MappleRunRegistry : AgentListener {
                 status = run.status,
                 reason = run.reason,
                 error = run.error,
+                approvalRequest = run.approvalRequest,
             )
         }
     }
@@ -169,6 +176,7 @@ class MappleRunRegistry : AgentListener {
         @Volatile var status: String? = null
         @Volatile var reason: String? = null
         @Volatile var error: String? = null
+        @Volatile var approvalRequest: String? = null
         @Volatile var finishedAt: Long? = null
         val agents = linkedMapOf<String, AgentState>()
     }
@@ -182,7 +190,7 @@ class MappleRunRegistry : AgentListener {
     }
 
     companion object {
-        private val AGENT_ORDER = listOf("intakeAgent", "guaranteeAgent", "outputAgent")
+        private val AGENT_ORDER = listOf("intakeAgent", "guaranteeAgent", "outputAgent", "emailApprovalAgent")
     }
 }
 
@@ -203,4 +211,5 @@ data class RunStatus(
     val status: String? = null,
     val reason: String? = null,
     val error: String? = null,
+    val approvalRequest: String? = null,
 )

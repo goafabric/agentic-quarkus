@@ -32,6 +32,14 @@ class MappleController(
     fun runCustom(request: CustomCaseRequest): Response =
         Response.accepted(mappleLogic.runCustom(request.content)).build()
 
+    @POST
+    @Path("/runs/{runId}/email")
+    @Consumes(MediaType.APPLICATION_JSON)
+    fun decideEmail(@PathParam("runId") runId: String, request: EmailDecisionRequest): Response {
+        mappleLogic.decideEmail(runId, request.send)
+        return Response.noContent().build()
+    }
+
     @GET
     @Path("/runs/{runId}")
     fun runStatus(@PathParam("runId") runId: String): RunStatus = mappleLogic.runStatus(runId)
@@ -43,4 +51,8 @@ data class CaseDetail(val id: String, val title: String, val content: String)
 
 class CustomCaseRequest {
     var content: String? = null
+}
+
+class EmailDecisionRequest {
+    var send: Boolean = false
 }

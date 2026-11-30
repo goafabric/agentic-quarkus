@@ -4,7 +4,7 @@ This repository contains a multi-agent guarantee return flow for the fictional
 company **Mapple**. It is implemented with Quarkus and the LangChain4j agentic
 APIs, ported from an earlier OpenCode agent definition.
 
-The flow is a sequential pipeline: **intake -> guarantee -> output**. The
+The flow is a sequential pipeline: **intake -> guarantee -> output -> email approval**. The
 customer request is validated, a guarantee decision is applied, and finally a
 customer-facing reply is written.
 
@@ -55,6 +55,7 @@ org.goafabric.agentic.mapple.web.MappleController
 | `GET` | `/api/mapple/cases` | List the test cases |
 | `GET` | `/api/mapple/cases/{caseId}` | Load one test case |
 | `POST` | `/api/mapple/cases/{caseId}/run` | Start an async run, returns a run id |
+| `POST` | `/api/mapple/runs/{runId}/email` | Human decision for the paused email step (`{"send": true\|false}`) |
 | `POST` | `/api/mapple/runs` | Start an async run for a free-text case (`{"content": "..."}`), returns a run id |
 | `GET` | `/api/mapple/runs/{runId}` | Poll run progress, current agent, result and status |
 

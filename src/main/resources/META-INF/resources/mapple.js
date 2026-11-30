@@ -1,12 +1,13 @@
 (() => {
     "use strict";
 
-    const AGENT_ORDER = ["intakeAgent", "guaranteeAgent", "outputAgent"];
+    const AGENT_ORDER = ["intakeAgent", "guaranteeAgent", "outputAgent", "emailApprovalAgent"];
 
     const AGENT_EMOJI = {
         intakeAgent: "📥",
         guaranteeAgent: "🛡️",
         outputAgent: "✉️",
+        emailApprovalAgent: "🙋",
     };
 
     const BADGE_EMOJI = {
@@ -292,6 +293,7 @@
     }
 
     function resetResult() {
+        delete dom.resultText.dataset.approvalFor;
         setBadge("IDLE", "");
         dom.resultMeta.innerHTML = "";
         dom.resultText.classList.add("empty");
@@ -342,8 +344,64 @@
         }
     }
 
+    async function decideEmail(send) {
+        dom.resultText.querySelectorAll("button").forEach((button) => (button.disabled = true));
+        try {
+            await api("/api/mapple/runs/" + encodeURIComponent(state.runId) + "/email", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ send }),
+            });
+        } catch (error) {
+            dom.resultText.textContent = error.message;
+        }
+    }
+
+    function renderApproval(run) {
+        if (dom.resultText.dataset.approvalFor === run.runId) return;
+        dom.resultText.dataset.approvalFor = run.runId;
+
+        const box = document.createElement("div");
+        box.className = "approval";
+
+        const title = document.createElement("div");
+        title.className = "approval-title";
+        title.textContent = "Human approval needed: send this reply to the customer by email?";
+
+        const reply = document.createElement("div");
+        reply.textContent = run.approvalRequest;
+        reply.style.whiteSpace = "pre-wrap";
+
+        const actions = document.createElement("div");
+        actions.className = "approval-actions";
+        const send = document.createElement("button");
+        send.type = "button";
+        send.className = "approval-send";
+        send.textContent = "Send email";
+        send.addEventListener("click", () => decideEmail(true));
+        const skip = document.createElement("button");
+        skip.type = "button";
+        skip.className = "approval-skip";
+        skip.textContent = "Don't send";
+        skip.addEventListener("click", () => decideEmail(false));
+        actions.append(send, skip);
+
+        box.append(title, actions, reply);
+        dom.resultText.classList.remove("empty");
+        dom.resultText.textContent = "";
+        dom.resultText.append(box);
+    }
+
     function renderProgress(run) {
         renderAgents(run.agents || [], run.currentAgent);
+
+        if (run.approvalRequest) {
+            setBadge("WAITING FOR APPROVAL", "running");
+            dom.resultMeta.innerHTML = "";
+            renderApproval(run);
+            return;
+        }
+        delete dom.resultText.dataset.approvalFor;
 
         if (run.state === "QUEUED") {
             setBadge("QUEUED", "queued");
@@ -384,6 +442,8 @@
             addMeta("Run", run.runId.slice(0, 8));
             dom.resultText.classList.remove("empty");
             dom.resultText.textContent = run.result || "(no output)";
+            const email = (run.agents || []).find((agent) => agent.name === "emailApprovalAgent");
+            if (email && email.output) addMeta("Email", email.output === "SENT" ? "sent (simulated)" : "not sent");
             return;
         }
 

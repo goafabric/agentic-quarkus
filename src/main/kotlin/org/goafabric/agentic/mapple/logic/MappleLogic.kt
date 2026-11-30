@@ -3,6 +3,7 @@ package org.goafabric.agentic.mapple.web
 import jakarta.enterprise.context.ApplicationScoped
 import jakarta.ws.rs.BadRequestException
 import jakarta.ws.rs.NotFoundException
+import org.goafabric.agentic.mapple.agents.MappleEmailApprovalAgent
 import org.goafabric.agentic.mapple.logic.MappleRunService
 import org.goafabric.agentic.mapple.logic.RunStart
 import org.goafabric.agentic.mapple.logic.RunStatus
@@ -10,6 +11,7 @@ import org.goafabric.agentic.mapple.logic.RunStatus
 @ApplicationScoped
 class MappleLogic(
     private val runService: MappleRunService,
+    private val emailApprovalAgent: MappleEmailApprovalAgent,
 ) {
 
     fun cases(): List<CaseSummary> =
@@ -30,6 +32,10 @@ class MappleLogic(
         if (text.isEmpty()) throw BadRequestException("The custom case must not be empty")
         if (text.length > MAX_CUSTOM_LENGTH) throw BadRequestException("The custom case is too long")
         return runService.start(CUSTOM_ID, text)
+    }
+
+    fun decideEmail(runId: String, send: Boolean) {
+        if (!emailApprovalAgent.decide(runId, send)) throw NotFoundException("Run $runId is not waiting for an email decision")
     }
 
     fun runStatus(runId: String): RunStatus =
