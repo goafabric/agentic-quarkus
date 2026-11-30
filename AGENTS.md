@@ -5,26 +5,21 @@ company **Mapple**. It is implemented with Quarkus and the LangChain4j agentic
 APIs, ported from an earlier OpenCode agent definition.
 
 The flow is a sequential pipeline: **intake -> guarantee -> output -> email approval**. The
-customer request is validated, a guarantee decision is applied, and finally a
-customer-facing reply is written.
+customer request is validated, a guarantee decision is applied, a customer-facing
+reply is written, and finally a human decides in the UI whether the reply is emailed.
 
 ## Entry point
 
-```
-org.goafabric.agentic.mapple.MappleCLI
-```
+The application is `org.goafabric.agentic.Application` (Quarkus, port `50500`). There is
+no Mapple CLI; runs are triggered from the web UI or the REST API. The mode is set in
+`src/main/resources/application.properties`:
 
-`MappleCLI` runs when `agentic.mode=mapple` **and** `agentic.mapple.cli=true`.
-It loads one or more test cases from
-`src/main/resources/mapple-returns/testdata/cases/` and passes the raw case text
-into the workflow. The selected cases are currently hardcoded in the CLI:
-
-```kotlin
-private val SELECTED_CASES = listOf("case-01-homer")
+```properties
+agentic.mode=mapple
 ```
 
-Add more case ids to that list to run them in sequence. By default the CLI is
-disabled so that the Quarkus application stays up and serves the web UI.
+`chatbot` and `assistant` are unrelated console modes handled by
+`org.goafabric.agentic.chat.ChatCLI`. The Mapple flow does not depend on them.
 
 ## Web UI and REST API
 
@@ -41,14 +36,20 @@ orchestrator agent).
 
 It shows the test cases as selectable tiles on the left, the selected customer
 request on the upper right, and the output agent's result plus status on the
-lower right. The three agents are displayed as a live pipeline that highlights
-the agent currently working.
+lower right. The four steps (`intakeAgent`, `guaranteeAgent`, `outputAgent`,
+`emailApprovalAgent`) are displayed as a live pipeline that highlights the step
+currently working. After the output agent finishes, the UI asks whether the reply
+should be emailed (see "Email approval").
 
 REST controller:
 
 ```
-org.goafabric.agentic.mapple.web.MappleController
+org.goafabric.agentic.mapple.web.MappleController   (controller/MappleController.kt)
 ```
+
+It delegates to `MappleLogic` (`logic/MappleLogic.kt`, also in package `...mapple.web`), which
+owns the hardcoded list of case ids, loads the case files and validates custom input
+(not empty, max 10,000 characters).
 
 | Method | Path | Purpose |
 | --- | --- | --- |
@@ -61,10 +62,11 @@ org.goafabric.agentic.mapple.web.MappleController
 
 Agent progress is reported through the LangChain4j `AgentListener` API:
 
-- `MappleAgentListener` receives before/after/error callbacks for each agent.
-- `MappleRunRegistry` stores per-run agent state and uses a ThreadLocal to attach
-  callbacks to the currently executing run.
-- `MappleRunService` executes the flow asynchronously on a single worker thread.
+- `MappleRunRegistry` (`logic/`) implements `AgentListener` itself and receives
+  before/after/error callbacks for each agent whose name ends with `Agent`. It stores
+  per-run state and uses a ThreadLocal to attach callbacks to the currently executing run.
+- `MappleRunService` (`logic/`) executes the flow asynchronously on a single worker thread.
+  A run ends as `DONE`, `ERROR`, or `BLOCKED` (prompt injection, see "Prompt injection guard").
 
 
 ## kagent frontend (`/kagent/`)
@@ -94,15 +96,16 @@ src/main/resources/META-INF/resources/kagent/{index.html,kagent.js}
 ## Orchestration
 
 ```
-org.goafabric.agentic.mapple.agents.MappleReturnAgent
+org.goafabric.agentic.mapple.agents.MappleReturnOrchestrator
 ```
 
-`MappleReturnAgent` is a `@SequenceAgent` with output key `output` and the
+`MappleReturnOrchestrator` is a `@SequenceAgent` with output key `output` and the
 following sub-agents, invoked in order:
 
 1. `MappleIntakeAgent` (`intakeAgent`) -> writes `validatedCase`
 2. `MappleGuaranteeAgent` (`guaranteeAgent`) -> writes `guaranteeReport`
 3. `MappleOutputAgent` (`outputAgent`) -> writes `output`
+4. `MappleEmailApprovalHITL` (`emailApprovalAgent`) -> writes `emailDecision`
 
 The workflow method is:
 
@@ -124,12 +127,13 @@ report. It does not decide the outcome.
 
 The catalog is provided by a tool, not by reading a file at runtime:
 
-- Tool: `org.goafabric.agentic.mapple.utils.MappleProductCatalogTool`
+- Tool: `org.goafabric.agentic.mapple.tools.MappleProductCatalogTool`
 - Tool method: `getProducts()`
 - Wired via `@ToolBox(MappleProductCatalogTool::class)`
 
-`MappleProductCatalogTool` returns a static copy of the catalog. It must be kept
-in sync with `src/main/resources/mapple-returns/catalog/products.md`.
+`MappleProductCatalogTool` holds the catalog as a static string (the only source of
+truth; there is no catalog file in resources). The intake agent also has
+`@InputGuardrails(PromptInjectionGuard::class)`.
 
 ### Validation rules
 
@@ -227,15 +231,32 @@ by name (or `Dear Mapple customer`), wrapped at about 80 characters. It must not
 mention reason codes, agent names, or policy rules, and must not promise refunds
 or shipping details.
 
+## Email approval
+
+```
+org.goafabric.agentic.mapple.agents.MappleEmailApprovalHITL   (guards/MappleEmailApprovalHITL.kt)
+```
+
+A `@HumanInTheLoop` step (`emailApprovalAgent`, output key `emailDecision`) that runs last.
+It publishes the output agent's reply as an approval request on the run
+(`approvalRequest` in the run status) and blocks until the UI posts
+`POST /api/mapple/runs/{runId}/email`. It returns `SENT` or `NOT_SENT`; no decision within
+2 minutes counts as `NOT_SENT`. The email is only simulated, no SMTP is configured.
+
+## Prompt injection guard
+
+```
+org.goafabric.agentic.mapple.agents.PromptInjectionGuard   (guards/PromptInjectionGuard.kt)
+```
+
+An `InputGuardrail` on the intake agent. It asks an LLM service to score the customer
+request between 0.0 and 1.0 and fails the call when the score is above 0.7.
+`MappleRunService` maps the resulting `InputGuardrailException` to run status `BLOCKED`
+with reason `PROMPT_INJECTION`; no guarantee decision or customer reply is produced.
+
 ## Product catalog
 
-Catalog resource:
-
-```
-src/main/resources/mapple-returns/catalog/products.md
-```
-
-Only these nine variations are valid. Storage capacity, size, and finish are part
+Catalog source: `MappleProductCatalogTool` (see "Intake agent"). Only these nine variations are valid. Storage capacity, size, and finish are part
 of the product identity.
 
 | Category | Display name | Variant | SKU |
@@ -281,20 +302,10 @@ Issues: MISSING_CUSTOMER_NUMBER, UNKNOWN_PRODUCT, MISSING_PURCHASE_AGE
 
 ## Running
 
-Set the mode in `src/main/resources/application.properties`:
-
-```properties
-agentic.mode=mapple
-```
-
-Then start the application and open `http://localhost:50500/` for the web UI.
-Requests are triggered from the browser, not on startup.
-
-To run the hardcoded CLI cases on startup instead (the process exits afterwards):
-
-```properties
-agentic.mapple.cli=true
-```
+Start the application with `agentic.mode=mapple` (the default in `application.properties`)
+and open `http://localhost:50500/`. Requests are triggered from the browser, not on startup.
+The LLM is configured via the environment variables `OPENAI_API_KEY`, `OPENAI_BASE_URL` and
+`OPENAI_CHAT_MODEL`.
 
 ## Ground rules
 
