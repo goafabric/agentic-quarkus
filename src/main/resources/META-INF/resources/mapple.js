@@ -14,6 +14,7 @@
         rejected: "❌",
         "information-missing": "⚠️",
         error: "⚠️",
+        blocked: "🛡️",
         running: "⏳",
         queued: "⏳",
     };
@@ -386,7 +387,12 @@
             return;
         }
 
-        setBadge("ERROR", "error");
+        if (run.status === "BLOCKED") {
+            setBadge("BLOCKED", "blocked");
+            if (run.reason) addMeta("Reason", run.reason);
+        } else {
+            setBadge("ERROR", "error");
+        }
         addMeta("Run", run.runId.slice(0, 8));
         dom.resultText.classList.remove("empty");
         dom.resultText.textContent = run.error || "The run failed.";

@@ -1,5 +1,6 @@
 package org.goafabric.agentic.mapple.logic
 
+import dev.langchain4j.guardrail.InputGuardrailException
 import jakarta.annotation.PreDestroy
 import jakarta.enterprise.context.ApplicationScoped
 import org.goafabric.agentic.mapple.agents.MappleReturnAgent
@@ -25,7 +26,11 @@ class MappleRunService(
                 val result = registry.runWith(runId) { mappleReturnAgent.execute(customerCase) }
                 registry.complete(runId, result)
             } catch (t: Throwable) {
-                registry.fail(runId, t.rootMessage())
+                if (t.isPromptInjectionBlock()) {
+                    registry.block(runId, "Request blocked: possible prompt injection detected. It was not processed.")
+                } else {
+                    registry.fail(runId, t.rootMessage())
+                }
             }
         }
 
@@ -39,6 +44,9 @@ class MappleRunService(
         executor.shutdownNow()
     }
 }
+
+internal fun Throwable.isPromptInjectionBlock(): Boolean =
+    generateSequence(this) { it.cause }.any { it is InputGuardrailException }
 
 internal fun Throwable.rootMessage(): String =
     generateSequence(this) { it.cause }

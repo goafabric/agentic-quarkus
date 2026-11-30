@@ -116,6 +116,19 @@ class MappleRunRegistry : AgentListener {
         }
     }
 
+    fun block(runId: String, message: String) {
+        runs[runId]?.let { run ->
+            synchronized(run) {
+                run.phase = "ERROR"
+                run.status = "BLOCKED"
+                run.reason = "PROMPT_INJECTION"
+                run.error = message
+                run.currentAgent = null
+                run.finishedAt = System.currentTimeMillis()
+            }
+        }
+    }
+
     fun snapshot(runId: String): RunStatus? = runs[runId]?.let { run ->
         synchronized(run) {
             RunStatus(
