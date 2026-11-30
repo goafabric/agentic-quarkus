@@ -13,5 +13,6 @@
 - hermes, n8n, neo4j
 
 # mapple
-- tracing
 - mcp
+
+- Guardrails, hitl, RAG, kagent frontend
