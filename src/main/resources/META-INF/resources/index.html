@@ -183,6 +183,24 @@
             color: #3a3a3c;
         }
 
+        .case-input {
+            flex: 1;
+            min-height: 0;
+            margin: 0;
+            padding: 18px 20px;
+            border: 0;
+            outline: none;
+            resize: none;
+            background: #fff;
+            font: inherit;
+            font-size: 14px;
+            line-height: 1.6;
+            color: #3a3a3c;
+        }
+
+        .case-input[hidden] { display: none; }
+        .case-input:read-only { background: #fafafa; }
+
         .run-button {
             border: 0;
             border-radius: 999px;
@@ -350,6 +368,8 @@
                 <button id="run-button" class="run-button" type="button" disabled>Run flow</button>
             </div>
             <pre id="case-content" class="case-text empty">Pick a case on the left to see the customer request.</pre>
+            <textarea id="custom-content" class="case-input" hidden maxlength="10000"
+                      placeholder="Describe the return request, e.g. customer number, product, purchase date or age, and the problem."></textarea>
         </div>
 
         <div class="panel">

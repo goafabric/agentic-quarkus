@@ -120,7 +120,21 @@
         },
     };
 
+    const CUSTOM_ID = "custom";
+
+    const CUSTOM_PROFILE = {
+        tagline: "Write your own customer request",
+        avatar: `
+            <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="32" cy="32" r="32" fill="#e8f0fe"/>
+                <path d="M18 46l2-9 20-20 7 7-20 20z" fill="#0071e3"/>
+                <path d="M41 16l3-3a3 3 0 014 0l3 3a3 3 0 010 4l-3 3z" fill="#7aa7e8"/>
+                <path d="M18 46l2-9 7 7z" fill="#1d1d1f"/>
+            </svg>`,
+    };
+
     function profileFor(caseId) {
+        if (caseId === CUSTOM_ID) return CUSTOM_PROFILE;
         return CASE_PROFILES[caseId] || { tagline: "", avatar: GENERIC_AVATAR };
     }
 
@@ -139,6 +153,7 @@
         caseTitle: document.getElementById("case-title"),
         caseSubtitle: document.getElementById("case-subtitle"),
         caseContent: document.getElementById("case-content"),
+        customContent: document.getElementById("custom-content"),
         runButton: document.getElementById("run-button"),
         statusBadge: document.getElementById("status-badge"),
         agents: document.getElementById("agents"),
@@ -298,6 +313,20 @@
         dom.resultMeta.append(item);
     }
 
+    function customText() {
+        return dom.customContent.value.trim();
+    }
+
+    function canRun() {
+        if (!state.selected) return false;
+        return state.selected !== CUSTOM_ID || customText().length > 0;
+    }
+
+    function syncRunControls() {
+        dom.customContent.readOnly = state.running;
+        dom.runButton.disabled = state.running || !canRun();
+    }
+
     function updateSelectedTile() {
         dom.caseList.querySelectorAll(".case-tile").forEach((tile) => {
             tile.classList.toggle("selected", tile.dataset.caseId === state.selected);
@@ -306,7 +335,7 @@
 
     function renderCases() {
         dom.caseList.innerHTML = "";
-        state.cases.forEach((testCase) => {
+        state.cases.concat([{ id: CUSTOM_ID, title: "Your own case" }]).forEach((testCase) => {
             const profile = profileFor(testCase.id);
 
             const tile = document.createElement("button");
@@ -328,14 +357,14 @@
 
             const id = document.createElement("span");
             id.className = "case-id";
-            id.textContent = testCase.id;
+            id.textContent = testCase.id === CUSTOM_ID ? "enter your own request" : testCase.id;
 
             textBlock.append(title, id);
             tile.append(avatar, textBlock);
             tile.addEventListener("click", () => selectCase(testCase.id));
             dom.caseList.append(tile);
         });
-        dom.caseCount.textContent = state.cases.length + " cases";
+        dom.caseCount.textContent = state.cases.length + 1 + " cases";
         updateSelectedTile();
     }
 
@@ -404,8 +433,26 @@
         return response.json();
     }
 
+    function selectCustom() {
+        const profile = profileFor(CUSTOM_ID);
+        state.selected = CUSTOM_ID;
+        dom.caseAvatar.innerHTML = profile.avatar;
+        dom.caseTitle.textContent = "Your own case";
+        dom.caseSubtitle.textContent = profile.tagline;
+        dom.caseContent.hidden = true;
+        dom.customContent.hidden = false;
+        dom.customContent.focus();
+        updateSelectedTile();
+        syncRunControls();
+        resetResult();
+    }
+
     async function selectCase(caseId) {
         if (state.running || caseId === state.selected) return;
+        if (caseId === CUSTOM_ID) {
+            selectCustom();
+            return;
+        }
 
         try {
             const detail = await loadCase(caseId);
@@ -417,8 +464,10 @@
                 ? detail.id + " · " + profile.tagline
                 : detail.id;
             dom.caseContent.textContent = detail.content;
+            dom.caseContent.hidden = false;
+            dom.customContent.hidden = true;
             dom.caseContent.classList.remove("empty");
-            dom.runButton.disabled = false;
+            syncRunControls();
             updateSelectedTile();
             resetResult();
         } catch (error) {
@@ -435,7 +484,7 @@
             clearTimeout(state.timer);
             state.timer = null;
         }
-        dom.runButton.disabled = !state.selected;
+        syncRunControls();
     }
 
     function showError(message, progress) {
@@ -514,7 +563,7 @@
     }
 
     async function runFlow() {
-        if (!state.selected || state.running) return;
+        if (!canRun() || state.running) return;
 
         state.running = true;
         if (state.timer) {
@@ -522,7 +571,7 @@
             state.timer = null;
         }
 
-        dom.runButton.disabled = true;
+        syncRunControls();
         dom.resultMeta.innerHTML = "";
         dom.resultText.classList.remove("empty");
         dom.resultText.textContent = "Starting agent flow…";
@@ -534,11 +583,11 @@
                 await discoverAgents();
                 renderAgents(pipeline(null), null);
             }
-            const detail = await loadCase(state.selected);
+            const content = state.selected === CUSTOM_ID ? customText() : (await loadCase(state.selected)).content;
             const agent = orchestrator();
             const started = await callTool(
                 "invoke_agent",
-                { agent: { namespace: agent.namespace, name: agent.name }, message: detail.content },
+                { agent: { namespace: agent.namespace, name: agent.name }, message: content },
                 true
             );
             // with the tasks extension declared the result is a task descriptor, not tool content
@@ -554,6 +603,7 @@
     async function init() {
         dom.mcpUrl.textContent = MCP_URL;
         dom.runButton.addEventListener("click", runFlow);
+        dom.customContent.addEventListener("input", syncRunControls);
         dom.caseAvatar.innerHTML = GENERIC_AVATAR;
 
         let discoveryError = null;

@@ -1,6 +1,7 @@
 package org.goafabric.agentic.mapple.web
 
 import jakarta.enterprise.context.ApplicationScoped
+import jakarta.ws.rs.BadRequestException
 import jakarta.ws.rs.NotFoundException
 import org.goafabric.agentic.mapple.logic.MappleRunService
 import org.goafabric.agentic.mapple.logic.RunStart
@@ -24,6 +25,13 @@ class MappleLogic(
     fun run(caseId: String): RunStart =
         runService.start(caseId, loadCase(caseId))
 
+    fun runCustom(content: String?): RunStart {
+        val text = content?.trim().orEmpty()
+        if (text.isEmpty()) throw BadRequestException("The custom case must not be empty")
+        if (text.length > MAX_CUSTOM_LENGTH) throw BadRequestException("The custom case is too long")
+        return runService.start(CUSTOM_ID, text)
+    }
+
     fun runStatus(runId: String): RunStatus =
         runService.status(runId) ?: throw NotFoundException("Unknown Mapple run: $runId")
 
@@ -46,6 +54,9 @@ class MappleLogic(
             ?: caseId
 
     companion object {
+        private const val CUSTOM_ID = "custom"
+        private const val MAX_CUSTOM_LENGTH = 10_000
+
         private val IDS = listOf(
             "case-01-homer",
             "case-02-bart",

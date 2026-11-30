@@ -35,6 +35,10 @@ src/main/resources/META-INF/resources/index.html
 src/main/resources/META-INF/resources/mapple.js
 ```
 
+A sixth tile, "Your own case", turns the request panel into a text area so the user can
+enter a custom request. Both UIs support it (the kagent UI sends the text straight to the
+orchestrator agent).
+
 It shows the test cases as selectable tiles on the left, the selected customer
 request on the upper right, and the output agent's result plus status on the
 lower right. The three agents are displayed as a live pipeline that highlights
@@ -51,6 +55,7 @@ org.goafabric.agentic.mapple.web.MappleController
 | `GET` | `/api/mapple/cases` | List the test cases |
 | `GET` | `/api/mapple/cases/{caseId}` | Load one test case |
 | `POST` | `/api/mapple/cases/{caseId}/run` | Start an async run, returns a run id |
+| `POST` | `/api/mapple/runs` | Start an async run for a free-text case (`{"content": "..."}`), returns a run id |
 | `GET` | `/api/mapple/runs/{runId}` | Poll run progress, current agent, result and status |
 
 Agent progress is reported through the LangChain4j `AgentListener` API:

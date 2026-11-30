@@ -26,6 +26,12 @@ class MappleController(
     fun run(@PathParam("caseId") caseId: String): Response =
         Response.accepted(mappleLogic.run(caseId)).build()
 
+    @POST
+    @Path("/runs")
+    @Consumes(MediaType.APPLICATION_JSON)
+    fun runCustom(request: CustomCaseRequest): Response =
+        Response.accepted(mappleLogic.runCustom(request.content)).build()
+
     @GET
     @Path("/runs/{runId}")
     fun runStatus(@PathParam("runId") runId: String): RunStatus = mappleLogic.runStatus(runId)
@@ -34,3 +40,7 @@ class MappleController(
 data class CaseSummary(val id: String, val title: String)
 
 data class CaseDetail(val id: String, val title: String, val content: String)
+
+class CustomCaseRequest {
+    var content: String? = null
+}
