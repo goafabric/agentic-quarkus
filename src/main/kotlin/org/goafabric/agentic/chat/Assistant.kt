@@ -1,4 +1,4 @@
-package org.goafabric.agentic.assistant
+package org.goafabric.agentic.chat
 
 import dev.langchain4j.service.SystemMessage
 import dev.langchain4j.service.UserMessage

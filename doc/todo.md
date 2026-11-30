@@ -1,13 +1,9 @@
-# quarkus
-- https://quarkus.io/quarkus-workshop-langchain4j/requirements/
-- chatmem with REDIS
-
-- vectorsearch port over
-- rag
-- guardrails
-
-- graphrag neo4j               
-- own harness
+# doc
+https://quarkus.io/quarkus-workshop-langchain4j/section-2/step-01/#component-3-the-cleaningagent
 
 # div
-- hermes, n8n, neo4j
+- neo4j + GraphRag
+
+# mapple
+- RAG, 
+- mcp
