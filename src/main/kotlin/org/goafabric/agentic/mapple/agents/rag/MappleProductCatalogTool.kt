@@ -26,7 +26,6 @@ class MappleProductCatalogTool(
     fun searchProducts(@P("product name, alias or SKU as written by the customer") query: String): String {
         val request = EmbeddingSearchRequest.builder()
             .queryEmbedding(embeddingModel.embed(query).content())
-            .maxResults(3)
             .minScore(0.5)
             .build()
         val rows = store.search(request).matches().map { it.embedded().text() }
