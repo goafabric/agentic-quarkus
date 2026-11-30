@@ -1,4 +1,4 @@
-package org.goafabric.agentic.mapple.agents
+package org.goafabric.agentic.mapple.utils
 
 import dev.langchain4j.data.message.UserMessage
 import dev.langchain4j.guardrail.InputGuardrail

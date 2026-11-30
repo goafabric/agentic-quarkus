@@ -1,4 +1,4 @@
-package org.goafabric.agentic.mapple.tools
+package org.goafabric.agentic.mapple.utils
 
 import dev.langchain4j.agent.tool.Tool
 import jakarta.enterprise.context.ApplicationScoped

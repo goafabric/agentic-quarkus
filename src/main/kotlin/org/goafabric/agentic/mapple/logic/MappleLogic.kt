@@ -63,6 +63,7 @@ class MappleLogic(
             "case-03-marge",
             "case-04-lisa",
             "case-05-burns",
+            "case-06-bob",
         )
     }
 }

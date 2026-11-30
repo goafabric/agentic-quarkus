@@ -6,7 +6,8 @@ import dev.langchain4j.service.UserMessage
 import dev.langchain4j.service.V
 import dev.langchain4j.service.guardrail.InputGuardrails
 import io.quarkiverse.langchain4j.ToolBox
-import org.goafabric.agentic.mapple.tools.MappleProductCatalogTool
+import org.goafabric.agentic.mapple.utils.PromptInjectionGuard
+import org.goafabric.agentic.mapple.utils.MappleProductCatalogTool
 
 interface MappleIntakeAgent {
     @Agent(name = "intakeAgent", outputKey = "validatedCase", description = "Extracts and validates written Mapple return requests")

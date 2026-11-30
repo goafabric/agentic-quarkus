@@ -118,6 +118,22 @@
                     <path d="M28 50l4 6 4-6" fill="#f5f5f5"/>
                 </svg>`,
         },
+        "case-06-bob": {
+            tagline: "Scheming TV villain with a grudge",
+            avatar: `
+                <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="32" cy="32" r="32" fill="#e9e1f5"/>
+                    <path d="M20 40c-6-10-6-24 2-32 3 4 6 4 10 0 4 4 7 4 10 0 8 8 8 22 2 32z" fill="#c8322b"/>
+                    <ellipse cx="32" cy="40" rx="13" ry="14" fill="#f7d64a"/>
+                    <path d="M23 33l7 2M41 33l-7 2" fill="none" stroke="#242424" stroke-width="2" stroke-linecap="round"/>
+                    <circle cx="27" cy="37" r="2.2" fill="#242424"/>
+                    <circle cx="37" cy="37" r="2.2" fill="#242424"/>
+                    <ellipse cx="32" cy="43" rx="2.8" ry="2" fill="#e0b63c"/>
+                    <path d="M26 49c4-2 8-2 12 0" fill="none" stroke="#6b3f1d" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M14 64c2-9 9-14 18-14s16 5 18 14" fill="#3d3d3d"/>
+                    <path d="M14 64h36M17 58h30M20 52h24" stroke="#f5f5f5" stroke-width="2"/>
+                </svg>`,
+        },
     };
 
     const CUSTOM_ID = "custom";
