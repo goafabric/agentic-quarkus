@@ -125,15 +125,15 @@ org.goafabric.agentic.mapple.agents.MappleIntakeAgent
 Reads the customer request and the product catalog, then returns a validation
 report. It does not decide the outcome.
 
-The catalog is provided by a tool, not by reading a file at runtime:
+The catalog is provided by a tool:
 
 - Tool: `org.goafabric.agentic.mapple.tools.MappleProductCatalogTool`
 - Tool method: `getProducts()`
 - Wired via `@ToolBox(MappleProductCatalogTool::class)`
 
-`MappleProductCatalogTool` holds the catalog as a static string (the only source of
-truth; there is no catalog file in resources). The intake agent also has
-`@InputGuardrails(PromptInjectionGuard::class)`.
+`MappleProductCatalogTool` loads the catalog from
+`src/main/resources/mapple-returns/catalog/products.txt` (the only source of truth) and
+returns it as is. The intake agent also has `@InputGuardrails(PromptInjectionGuard::class)`.
 
 ### Validation rules
 
