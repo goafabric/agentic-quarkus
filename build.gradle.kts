@@ -44,7 +44,7 @@ dependencies {
 	implementation("io.quarkus:quarkus-kotlin")
 
 	//mcp https://docs.quarkiverse.io/quarkus-langchain4j/dev/mcp.html
-	implementation("io.quarkiverse.langchain4j:quarkus-langchain4j-anthropic")
+	//implementation("io.quarkiverse.langchain4j:quarkus-langchain4j-anthropic")
 	implementation("io.quarkiverse.langchain4j:quarkus-langchain4j-openai")
 	implementation("io.quarkiverse.langchain4j:quarkus-langchain4j-mcp")
 	implementation("io.quarkiverse.langchain4j:quarkus-langchain4j-agentic")
