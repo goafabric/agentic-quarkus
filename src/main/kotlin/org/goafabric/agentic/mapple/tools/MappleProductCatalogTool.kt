@@ -1,6 +1,5 @@
 package org.goafabric.agentic.mapple.tools
 
-import dev.langchain4j.agent.tool.Tool
 import jakarta.enterprise.context.ApplicationScoped
 
 @ApplicationScoped
@@ -11,6 +10,7 @@ class MappleProductCatalogTool {
         ?.use { it.bufferedReader().readText() }
         ?: throw IllegalStateException("Mapple product catalog not found at classpath:mapple-returns/catalog/products.txt")
 
-    @Tool("Returns the Mapple product catalog with all valid display names, variants, SKUs and aliases")
+    @io.quarkiverse.mcp.server.Tool(description = "Returns the Mapple product catalog with all valid display names, variants, SKUs and aliases")
+    //@dev.langchain4j.agent.tool.Tool
     fun getProducts(): String = products
 }

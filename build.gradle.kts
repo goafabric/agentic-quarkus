@@ -20,6 +20,7 @@ repositories {
 
 dependencies {
 	constraints {
+		implementation("io.quarkiverse.mcp:quarkus-mcp-server-http:3.0.0.Alpha1")
 		testImplementation("org.assertj:assertj-core:3.27.7")
 		testImplementation("com.tngtech.archunit:archunit-junit5:1.4.2")
 	}
@@ -48,6 +49,9 @@ dependencies {
 	implementation("io.quarkiverse.langchain4j:quarkus-langchain4j-openai")
 	implementation("io.quarkiverse.langchain4j:quarkus-langchain4j-mcp")
 	implementation("io.quarkiverse.langchain4j:quarkus-langchain4j-agentic")
+
+	//mcp
+	implementation("io.quarkiverse.mcp:quarkus-mcp-server-http")
 
 	//test
 	testImplementation("io.quarkus:quarkus-junit5")

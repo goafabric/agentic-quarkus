@@ -5,12 +5,12 @@ import dev.langchain4j.service.SystemMessage
 import dev.langchain4j.service.UserMessage
 import dev.langchain4j.service.V
 import dev.langchain4j.service.guardrail.InputGuardrails
-import io.quarkiverse.langchain4j.ToolBox
-import org.goafabric.agentic.mapple.tools.MappleProductCatalogTool
+import io.quarkiverse.langchain4j.mcp.runtime.McpToolBox
 
 interface MappleIntakeAgent {
     @Agent(name = "intakeAgent", outputKey = "validatedCase", description = "Extracts and validates written Mapple return requests")
-    @ToolBox(MappleProductCatalogTool::class)
+    @McpToolBox("catalog")
+    //@ToolBox(MappleProductCatalogTool::class)
     @InputGuardrails(PromptInjectionGuard::class)
     @SystemMessage("""
         You are the Mapple intake validator. Read the customer request and the catalog,
