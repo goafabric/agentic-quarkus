@@ -4,6 +4,7 @@ import jakarta.enterprise.context.ApplicationScoped
 import jakarta.ws.rs.*
 import jakarta.ws.rs.core.MediaType
 import jakarta.ws.rs.core.Response
+import org.goafabric.agentic.mapple.logic.MappleLogic
 import org.goafabric.agentic.mapple.logic.RunStatus
 
 @Path("/api/mapple")

@@ -1,4 +1,4 @@
-package org.goafabric.agentic.mapple.agents
+package org.goafabric.agentic.mapple.guards
 
 import dev.langchain4j.agentic.declarative.HumanInTheLoop
 import dev.langchain4j.service.V

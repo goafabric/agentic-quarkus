@@ -2,6 +2,7 @@ package org.goafabric.agentic.mapple.agents
 
 import dev.langchain4j.agentic.declarative.SequenceAgent
 import dev.langchain4j.service.V
+import org.goafabric.agentic.mapple.guards.MappleEmailApprovalHITL
 
 interface MappleReturnOrchestrator {
     @SequenceAgent(outputKey = "output",

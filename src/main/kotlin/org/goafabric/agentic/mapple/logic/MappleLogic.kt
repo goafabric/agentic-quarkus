@@ -1,12 +1,11 @@
-package org.goafabric.agentic.mapple.web
+package org.goafabric.agentic.mapple.logic
 
 import jakarta.enterprise.context.ApplicationScoped
 import jakarta.ws.rs.BadRequestException
 import jakarta.ws.rs.NotFoundException
-import org.goafabric.agentic.mapple.agents.MappleEmailApprovalHITL
-import org.goafabric.agentic.mapple.logic.MappleRunService
-import org.goafabric.agentic.mapple.logic.RunStart
-import org.goafabric.agentic.mapple.logic.RunStatus
+import org.goafabric.agentic.mapple.guards.MappleEmailApprovalHITL
+import org.goafabric.agentic.mapple.web.CaseDetail
+import org.goafabric.agentic.mapple.web.CaseSummary
 
 @ApplicationScoped
 class MappleLogic(
