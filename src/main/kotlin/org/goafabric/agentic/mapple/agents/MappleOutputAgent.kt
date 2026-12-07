@@ -1,10 +1,18 @@
 package org.goafabric.agentic.mapple.agents
 
 import dev.langchain4j.agentic.Agent
+import dev.langchain4j.agentic.internal.AgenticScopeOwner
+import dev.langchain4j.agentic.internal.InternalAgent
+import dev.langchain4j.observability.api.listener.AiServiceResponseReceivedListener
+import dev.langchain4j.service.memory.ChatMemoryAccess
+import io.quarkus.runtime.annotations.RegisterForProxy
+import io.quarkus.runtime.annotations.RegisterForReflection
 import dev.langchain4j.service.SystemMessage
 import dev.langchain4j.service.UserMessage
 import dev.langchain4j.service.V
 
+@RegisterForProxy(targets = [MappleOutputAgent::class, InternalAgent::class, AgenticScopeOwner::class, ChatMemoryAccess::class, AiServiceResponseReceivedListener::class])
+@RegisterForReflection(targets = [Agent::class, MappleOutputAgent::class])
 interface MappleOutputAgent {
     @Agent(name = "outputAgent", outputKey = "output", description = "Writes the Mapple customer reply and final status")
     @SystemMessage("""

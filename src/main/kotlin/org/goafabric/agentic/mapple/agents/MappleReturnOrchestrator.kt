@@ -12,7 +12,7 @@ import io.quarkus.runtime.annotations.RegisterForReflection
 import org.goafabric.agentic.mapple.guards.MappleEmailApprovalAgent
 
 @RegisterForProxy(targets = [MappleReturnOrchestrator::class, InternalAgent::class, AgenticScopeOwner::class, AgenticScopeAccess::class])
-@RegisterForReflection(targets = [SequenceAgent::class, HumanInTheLoop::class, Agent::class])
+@RegisterForReflection(targets = [MappleReturnOrchestrator::class, SequenceAgent::class, HumanInTheLoop::class, Agent::class])
 interface MappleReturnOrchestrator {
     @SequenceAgent(outputKey = "output",
         description = "Orchestrates the Mapple warranty return flow (intake, warranty, output, email approval)",

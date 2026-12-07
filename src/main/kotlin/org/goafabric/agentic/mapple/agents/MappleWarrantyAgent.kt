@@ -1,10 +1,18 @@
 package org.goafabric.agentic.mapple.agents
 
 import dev.langchain4j.agentic.Agent
+import dev.langchain4j.agentic.internal.AgenticScopeOwner
+import dev.langchain4j.agentic.internal.InternalAgent
+import dev.langchain4j.observability.api.listener.AiServiceResponseReceivedListener
+import dev.langchain4j.service.memory.ChatMemoryAccess
+import io.quarkus.runtime.annotations.RegisterForProxy
+import io.quarkus.runtime.annotations.RegisterForReflection
 import dev.langchain4j.service.SystemMessage
 import dev.langchain4j.service.UserMessage
 import dev.langchain4j.service.V
 
+@RegisterForProxy(targets = [MappleWarrantyAgent::class, InternalAgent::class, AgenticScopeOwner::class, ChatMemoryAccess::class, AiServiceResponseReceivedListener::class])
+@RegisterForReflection(targets = [Agent::class, MappleWarrantyAgent::class])
 interface MappleWarrantyAgent {
     @Agent(name = "warrantyAgent", outputKey = "warrantyReport", description = "Applies the Mapple warranty policy to an intake report")
     @SystemMessage("""
