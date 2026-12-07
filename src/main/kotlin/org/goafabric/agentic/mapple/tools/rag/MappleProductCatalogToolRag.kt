@@ -7,12 +7,16 @@ import dev.langchain4j.store.embedding.EmbeddingSearchRequest
 import dev.langchain4j.store.embedding.EmbeddingStore
 import jakarta.annotation.PostConstruct
 import jakarta.enterprise.context.ApplicationScoped
+import org.slf4j.Logger
+import org.slf4j.LoggerFactory
 
 @ApplicationScoped
 class MappleProductCatalogToolRag(
     private val embeddingModel: BgeSmallEnV15QuantizedEmbeddingModel,
     private val store: EmbeddingStore<TextSegment>,
 ) {
+
+    private val log: Logger = LoggerFactory.getLogger(this.javaClass)
 
     @PostConstruct
     fun index() {
@@ -23,6 +27,7 @@ class MappleProductCatalogToolRag(
           "Returns the closest catalog rows (display name, variant, SKU, aliases). " +
           "The rows are only candidates and are not necessarily a match.")
     fun searchProductsByRag(@P("product name, alias or SKU as written by the customer") query: String): String {
+        log.info("Searching product by Rag query: $query")
         val request = EmbeddingSearchRequest.builder()
             .queryEmbedding(embeddingModel.embed(query).content())
             .minScore(0.5)
