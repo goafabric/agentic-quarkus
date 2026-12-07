@@ -10,7 +10,7 @@
     const ROLES = [
         { match: /returns/, emoji: "🧭", orchestrator: true },
         { match: /intake/, emoji: "📥" },
-        { match: /guarantee/, emoji: "🛡️" },
+        { match: /warranty/, emoji: "🛡️" },
         { match: /output/, emoji: "✉️" },
     ];
 

@@ -1,11 +1,11 @@
 (() => {
     "use strict";
 
-    const AGENT_ORDER = ["intakeAgent", "guaranteeAgent", "outputAgent", "emailApprovalAgent"];
+    const AGENT_ORDER = ["intakeAgent", "warrantyAgent", "outputAgent", "emailApprovalAgent"];
 
     const AGENT_EMOJI = {
         intakeAgent: "📥",
-        guaranteeAgent: "🛡️",
+        warrantyAgent: "🛡️",
         outputAgent: "✉️",
         emailApprovalAgent: "🙋",
     };

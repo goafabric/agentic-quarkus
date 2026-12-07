@@ -6,9 +6,9 @@ import org.goafabric.agentic.mapple.guards.MappleEmailApprovalAgent
 
 interface MappleReturnOrchestrator {
     @SequenceAgent(outputKey = "output",
-        description = "Orchestrates the Mapple guarantee return flow (intake, guarantee, output, email approval)",
+        description = "Orchestrates the Mapple warranty return flow (intake, warranty, output, email approval)",
         subAgents = [MappleIntakeAgent::class,
-            MappleGuaranteeAgent::class,
+            MappleWarrantyAgent::class,
             MappleOutputAgent::class,
             MappleEmailApprovalAgent::class])
     fun execute(@V("customerCase") customerCase: String): String

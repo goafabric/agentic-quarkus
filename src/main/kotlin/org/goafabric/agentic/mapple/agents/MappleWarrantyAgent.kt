@@ -5,10 +5,10 @@ import dev.langchain4j.service.SystemMessage
 import dev.langchain4j.service.UserMessage
 import dev.langchain4j.service.V
 
-interface MappleGuaranteeAgent {
-    @Agent(name = "guaranteeAgent", outputKey = "guaranteeReport", description = "Applies the Mapple guarantee policy to an intake report")
+interface MappleWarrantyAgent {
+    @Agent(name = "warrantyAgent", outputKey = "warrantyReport", description = "Applies the Mapple warranty policy to an intake report")
     @SystemMessage("""
-        You are the Mapple guarantee decision agent. Apply the policy to the intake
+        You are the Mapple warranty decision agent. Apply the policy to the intake
         report. Do not write to the customer.
         
         Policy, first match wins:

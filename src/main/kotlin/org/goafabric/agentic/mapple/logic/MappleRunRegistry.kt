@@ -190,7 +190,7 @@ class MappleRunRegistry : AgentListener {
     }
 
     companion object {
-        private val AGENT_ORDER = listOf("intakeAgent", "guaranteeAgent", "outputAgent", "emailApprovalAgent")
+        private val AGENT_ORDER = listOf("intakeAgent", "warrantyAgent", "outputAgent", "emailApprovalAgent")
     }
 }
 
