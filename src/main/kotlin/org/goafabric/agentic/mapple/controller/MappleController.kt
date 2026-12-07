@@ -1,5 +1,6 @@
 package org.goafabric.agentic.mapple.web
 
+import io.quarkus.runtime.annotations.RegisterForReflection
 import jakarta.enterprise.context.ApplicationScoped
 import jakarta.ws.rs.*
 import jakarta.ws.rs.core.MediaType
@@ -46,14 +47,18 @@ class MappleController(
     fun runStatus(@PathParam("runId") runId: String): RunStatus = mappleLogic.runStatus(runId)
 }
 
+@RegisterForReflection
 data class CaseSummary(val id: String, val title: String)
 
+@RegisterForReflection
 data class CaseDetail(val id: String, val title: String, val content: String)
 
+@RegisterForReflection
 class CustomCaseRequest {
     var content: String? = null
 }
 
+@RegisterForReflection
 class EmailDecisionRequest {
     var send: Boolean = false
 }

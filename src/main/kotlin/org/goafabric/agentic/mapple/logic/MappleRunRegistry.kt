@@ -4,6 +4,7 @@ import dev.langchain4j.agentic.observability.AgentInvocationError
 import dev.langchain4j.agentic.observability.AgentListener
 import dev.langchain4j.agentic.observability.AgentRequest
 import dev.langchain4j.agentic.observability.AgentResponse
+import io.quarkus.runtime.annotations.RegisterForReflection
 import jakarta.enterprise.context.ApplicationScoped
 import java.util.*
 import java.util.concurrent.ConcurrentHashMap
@@ -194,6 +195,7 @@ class MappleRunRegistry : AgentListener {
     }
 }
 
+@RegisterForReflection
 data class AgentStatus(
     val name: String,
     val state: String,
@@ -201,6 +203,7 @@ data class AgentStatus(
     val error: String? = null,
 )
 
+@RegisterForReflection
 data class RunStatus(
     val runId: String,
     val caseId: String,

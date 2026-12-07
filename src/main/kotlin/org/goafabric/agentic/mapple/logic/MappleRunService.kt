@@ -1,6 +1,7 @@
 package org.goafabric.agentic.mapple.logic
 
 import dev.langchain4j.guardrail.InputGuardrailException
+import io.quarkus.runtime.annotations.RegisterForReflection
 import jakarta.annotation.PreDestroy
 import jakarta.enterprise.context.ApplicationScoped
 import org.goafabric.agentic.mapple.agents.MappleReturnOrchestrator
@@ -54,4 +55,5 @@ internal fun Throwable.rootMessage(): String =
         .lastOrNull()
         ?: toString()
 
+@RegisterForReflection
 data class RunStart(val runId: String, val caseId: String)
