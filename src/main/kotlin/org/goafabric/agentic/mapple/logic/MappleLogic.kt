@@ -3,14 +3,13 @@ package org.goafabric.agentic.mapple.logic
 import jakarta.enterprise.context.ApplicationScoped
 import jakarta.ws.rs.BadRequestException
 import jakarta.ws.rs.NotFoundException
-import org.goafabric.agentic.mapple.guards.MappleEmailApprovalHITL
 import org.goafabric.agentic.mapple.web.CaseDetail
 import org.goafabric.agentic.mapple.web.CaseSummary
 
 @ApplicationScoped
 class MappleLogic(
     private val runService: MappleRunService,
-    private val emailApprovalAgent: MappleEmailApprovalHITL,
+    private val emailApprovalLogic: MappleEmailApprovalLogic
 ) {
 
     fun cases(): List<CaseSummary> =
@@ -34,7 +33,7 @@ class MappleLogic(
     }
 
     fun decideEmail(runId: String, send: Boolean) {
-        if (!emailApprovalAgent.decide(runId, send)) throw NotFoundException("Run $runId is not waiting for an email decision")
+        if (!emailApprovalLogic.decide(runId, send)) throw NotFoundException("Run $runId is not waiting for an email decision")
     }
 
     fun runStatus(runId: String): RunStatus =

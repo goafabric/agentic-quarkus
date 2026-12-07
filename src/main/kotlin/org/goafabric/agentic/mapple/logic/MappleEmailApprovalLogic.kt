@@ -1,38 +1,22 @@
-package org.goafabric.agentic.mapple.guards
+package org.goafabric.agentic.mapple.logic
 
-import dev.langchain4j.agentic.declarative.HumanInTheLoop
 import dev.langchain4j.service.V
 import jakarta.enterprise.context.ApplicationScoped
-import jakarta.inject.Inject
-import org.goafabric.agentic.mapple.logic.MappleRunRegistry
-import org.jboss.logging.Logger
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
+import kotlin.collections.set
 
-/**
- * Last step of the flow: pauses until a human decides in the UI whether the customer reply is emailed.
- * The email is only logged, no SMTP is configured.
- */
 @ApplicationScoped
-open class MappleEmailApprovalHITL {
+class MappleEmailApprovalLogic(private val registry: MappleRunRegistry) {
 
-    @Inject
-    lateinit var registry: MappleRunRegistry
-
-    private val log = Logger.getLogger(MappleEmailApprovalHITL::class.java)
     private val pending = ConcurrentHashMap<String, CompletableFuture<Boolean>>()
 
     private val SENT = "SENT"
     private val NOT_SENT = "NOT_SENT"
     private val TIMEOUT_MINUTES = 2L
 
-    @HumanInTheLoop(
-        name = "emailApprovalAgent",
-        description = "Asks a human whether the customer reply should be sent by email",
-        outputKey = "emailDecision",
-    )
     open fun approveEmail(@V("output") output: String): String {
         val runId = registry.currentRunId() ?: return NOT_SENT
         val decision = CompletableFuture<Boolean>()
