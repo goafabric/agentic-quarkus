@@ -10,7 +10,6 @@ class MappleProductCatalogTool {
         ?.use { it.bufferedReader().readText() }
         ?: throw IllegalStateException("Mapple product catalog not found at classpath:mapple-returns/catalog/products.txt")
 
-    @io.quarkiverse.mcp.server.Tool(description = "Returns the Mapple product catalog with all valid display names, variants, SKUs and aliases")
-    //@dev.langchain4j.agent.tool.Tool
+    @io.quarkiverse.mcp.server.Tool(name = "getProducts", description = "Returns the Mapple product catalog with all valid display names, variants, SKUs and aliases") //@dev.langchain4j.agent.tool.Tool
     fun getProducts(): String = products
 }

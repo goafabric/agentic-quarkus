@@ -7,16 +7,16 @@ import dev.langchain4j.service.V
 import dev.langchain4j.service.guardrail.InputGuardrails
 import io.quarkiverse.langchain4j.mcp.runtime.McpToolBox
 
+//Look up the product by calling the `searchProductsByRag` tool with the product as written by the customer.
 interface MappleIntakeAgent {
     @Agent(name = "intakeAgent", outputKey = "validatedCase", description = "Extracts and validates written Mapple return requests")
     @McpToolBox("catalog")
-    //@ToolBox(MappleProductCatalogTool::class)
     @InputGuardrails(PromptInjectionGuard::class)
     @SystemMessage("""
         You are the Mapple intake validator. Read the customer request and the catalog,
         then return a validation report. Do not decide the outcome.
         
-        Load the product catalog by calling the `getProducts` tool before validating.
+        Load the product catalog by calling the `getProducts` tool before validating.        
         
         Validate:
         1. Customer number: `C-` followed by six digits. Tolerate spaces and a missing

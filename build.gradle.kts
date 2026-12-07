@@ -44,14 +44,17 @@ dependencies {
 	//kotlin
 	implementation("io.quarkus:quarkus-kotlin")
 
-	//mcp https://docs.quarkiverse.io/quarkus-langchain4j/dev/mcp.html
-	//implementation("io.quarkiverse.langchain4j:quarkus-langchain4j-anthropic")
+	//langchain
 	implementation("io.quarkiverse.langchain4j:quarkus-langchain4j-openai")
 	implementation("io.quarkiverse.langchain4j:quarkus-langchain4j-mcp")
 	implementation("io.quarkiverse.langchain4j:quarkus-langchain4j-agentic")
 
 	//mcp
 	implementation("io.quarkiverse.mcp:quarkus-mcp-server-http")
+
+	//rag, local onnx embeddings for the product catalog search
+	implementation("dev.langchain4j:langchain4j-embeddings-bge-small-en-v15-q:1.24.0")
+	implementation("dev.langchain4j:langchain4j-pgvector:1.24.0-beta34")
 
 	//test
 	testImplementation("io.quarkus:quarkus-junit5")
